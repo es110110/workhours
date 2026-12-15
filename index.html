@@ -65,6 +65,10 @@ h2{font-size:1.05rem;margin:0 0 12px}
   <div class="stat"><small>مجموع این ماه</small><strong id="monthTotal">۰ ساعت</strong></div>
   <div class="stat"><small>مجموع امروز</small><strong id="dayTotal">۰ ساعت</strong></div>
  </div>
+ <div style="margin-top:16px">
+  <h2>کارکرد به تفکیک درمانگاه</h2>
+  <div id="placeTotals"></div>
+ </div>
 </section>
 
 <section class="panel">
@@ -163,6 +167,17 @@ function render(){
  $('since').textContent=active?`شروع: ${fmtJ(fromKey(active.date))}، ساعت ${active.time}${active.place?' · '+active.place:''}`:'برای ثبت شروع نوبت کاری بزنید.';
  $('monthTotal').textContent=pretty(data.filter(x=>x.date.slice(0,7)===chosenMonth()).reduce((a,x)=>a+x.end-x.start,0));
  $('dayTotal').textContent=pretty(data.filter(x=>x.date===keyJ(j)).reduce((a,x)=>a+x.end-x.start,0));
+  const monthData=data.filter(x=>x.date.slice(0,7)===chosenMonth());
+ const totals={};
+ monthData.forEach(x=>{
+  const p=(x.place||'بدون نام').trim();
+  if(!totals[p])totals[p]={ms:0,count:0};
+  totals[p].ms+=x.end-x.start;
+  totals[p].count++;
+ });
+ $('placeTotals').innerHTML=Object.keys(totals).length
+  ?Object.entries(totals).map(([p,v])=>`<div class="entry"><div><strong>${esc(p)}</strong><small>${fa(v.count)} نوبت</small></div><strong>${pretty(v.ms)}</strong></div>`).join('')
+  :'<div class="empty">برای این ماه نوبتی ثبت نشده است.</div>';
  const list=data.filter(x=>x.date.slice(0,7)===chosenMonth()).sort((a,b)=>b.start-a.start);
  renderPlaceButtons();$('mainBtn').style.display=active?'block':'none';
  $('entries').innerHTML=list.length?list.map(x=>`<div class="entry"><div><strong>${fmtJ(fromKey(x.date))}</strong><small>${x.startLabel} تا ${x.endLabel}${x.place?' · '+esc(x.place):''}</small></div><div style="text-align:left"><strong>${pretty(x.end-x.start)}</strong><small><button class="secondary" data-edit="${x.id}" style="padding:6px 10px;min-height:34px">اصلاح</button> <button class="secondary" data-del="${x.id}" style="padding:6px 10px;min-height:34px">حذف</button></small></div></div>`).join(''):'<div class="empty">برای این ماه نوبتی ثبت نشده است.</div>';
